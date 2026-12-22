@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Uçak Aşama Takibi</title>
+<meta name="claude:search" content="Uçak numaralarına göre sıralı aşamaların takibini yapan basit iş takip uygulaması. Uçak numaraları ve aşamalar elle girilir, aşama sayısı sonradan artırılabilir. Her uçak için ilerleme çubuğu ve aşama kontrol listesi gösterir.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#eceef0;--card:#fff;--tx:#1c2128;--mut:#5f6a75;--ln:#d8dce1;--ac:#d4101c;--acbg:#fbe6e8;--dn:#a3141e;--hd:#39444f;--ok:#2a8a5a;--pl:#dde1e6;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161b;--card:#1b2128;--tx:#eceff2;--mut:#98a3ae;--ln:#2c343d;--ac:#ff4a55;--acbg:#3a1a1e;--dn:#ff8f8f;--hd:#262e36;--ok:#5cc58a;--pl:#232a32;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12161b;--card:#1b2128;--tx:#eceff2;--mut:#98a3ae;--ln:#2c343d;--ac:#ff4a55;--acbg:#3a1a1e;--dn:#ff8f8f;--hd:#262e36;--ok:#5cc58a;--pl:#232a32;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 14px 48px}
+h1{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:2px 0 2px;color:#fff}
+h2{font-size:15px;font-weight:600;margin:0;color:var(--tx)}
+.sub{color:#b4c4d4;font-size:13px;margin:0}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:14px;margin:10px 0;box-shadow:0 1px 2px rgba(18,32,46,.06)}
+.row{display:flex;gap:8px;align-items:center}
+input[type=text]{flex:1;min-width:0;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 12px}
+button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:9px 12px;cursor:pointer}
+button.p{background:var(--ac);border-color:var(--ac);color:var(--bg);font-weight:600}
+button.d{color:var(--dn)}
+button.s{padding:6px 9px;font-size:14px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer}
+.nm{font-weight:600;overflow-wrap:anywhere}
+.mt{font-size:13px;color:var(--mut)}
+.bar{height:8px;background:var(--ln);border-radius:6px;overflow:hidden;margin:8px 0 2px}
+.bar i{display:block;height:100%;background:var(--ac)}
+.st{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:6px 0;padding:10px 12px}
+.st.on{background:var(--acbg);border-color:var(--ac)}
+.st .bx{width:22px;height:22px;border:2px solid var(--mut);border-radius:6px;flex:none;display:grid;place-items:center;font-size:14px;line-height:1}
+.st.on .bx{background:var(--ac);border-color:var(--ac);color:var(--bg)}
+.st small{margin-left:auto;color:var(--mut)}
+.badge{font-size:12px;background:var(--acbg);color:var(--ac);border-radius:20px;padding:2px 9px;white-space:nowrap}
+.srow{display:flex;gap:6px;align-items:center;margin:6px 0}
+.srow b{width:22px;color:var(--mut);font-weight:500;text-align:right;flex:none}
+.note{font-size:12px;color:var(--mut);text-align:center;margin-top:18px}
+.empty{color:var(--mut);text-align:center;padding:18px 6px}.seg{display:flex;gap:3px;margin:10px 0 2px}.seg i{flex:1;height:8px;border-radius:3px;background:var(--ln)}.seg i.on{background:var(--ac)}.seg.all i.on{background:var(--ok)}.badge{font-weight:600}.tl{display:flex;gap:14px;align-items:center;min-width:0}.fm{position:relative;width:58px;height:50px;flex:none}.jet{position:absolute;left:0;top:0;width:36px;height:36px;color:#fff;transform:rotate(45deg)}.jet.j2{left:22px;top:16px;width:28px;height:28px;opacity:.7}.ac1{display:flex;gap:10px;align-items:center;min-width:0}.ci{width:26px;height:26px;flex:none;color:var(--mut);transform:rotate(45deg)}.ci.ok{color:var(--ok)}.jb.fl{background:#1d3461;border-color:#3d5a99;color:#fff}.sr{display:flex;gap:6px;align-items:stretch}.sr .st{flex:1;min-width:0;width:auto}.sr .sd{width:138px;flex:none;margin:6px 0;padding:6px 8px;font-size:14px}body.ro .sd{pointer-events:none}body.ro [data-act^=del],body.ro .ed,body.ro .oform{display:none!important}body.ro .st,body.ro textarea{pointer-events:none}body.ro textarea:placeholder-shown{display:none}input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+[hidden]{display:none!important}.tabs{display:flex;gap:2px;margin:12px 0;padding:4px;background:var(--pl);border-radius:12px}.tabs button{flex:1;padding:8px 2px;background:transparent;border:0;color:var(--mut);font-weight:500}.tabs button.on{background:var(--card);color:var(--tx);font-weight:600;box-shadow:inset 0 -3px 0 var(--ac),0 1px 3px rgba(18,32,46,.14)}select,input[type=date],input[type=number],input[type=time]{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:9px 10px;width:100%}.lb{font-size:12px;color:var(--mut);margin:8px 0 2px}textarea.note-in{display:block;width:100%;margin-top:8px;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;resize:vertical}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;background:var(--hd);margin:-16px -14px 0;padding:20px 16px 22px;border-radius:0 0 20px 20px;border-bottom:5px solid #e30a17}.menu{font-size:20px;line-height:1;padding:8px 12px;background:rgba(255,255,255,.12);border:0;color:#fff}.jb{display:block;width:100%;margin-top:6px;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:6px 10px;resize:none;overflow:hidden;min-height:0}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="jt" viewBox="0 0 64 64"><path fill="currentColor" d="M32 4C34 10 35 18 35 26V44L32 52L29 44V26C29 18 30 10 32 4Z M29 26L6 44V48L29 40Z M35 26L58 44V48L35 40Z M29 46L18 56V58L30 54Z M35 46L46 56V58L34 54Z"/></symbol></svg>
+<main>
+<div class="top"><div class="tl"><span class="fm"><svg class="jet"><use href="#jt"/></svg><svg class="jet j2"><use href="#jt"/></svg></span><div><h1 id="ttl">Uçaklar</h1>
+<p class="sub" id="sb">Uçak numarasına dokun, aşamaları işaretle.</p></div></div><button class="menu" data-act="menu" aria-label="Menü">☰</button></div>
+<div class="tabs"><button data-act="tab" data-t="a" id="tA">Uçaklar</button><button data-act="tab" data-t="l" id="tL">İzinler</button><button data-act="tab" data-t="m" id="tM">Mesai</button><button data-act="tab" data-t="j" id="tJ">Günlük</button></div>
+<div id="menuL" hidden></div><div id="menuM" hidden></div>
+<div id="menu" hidden>
+
+<div class="card">
+  <div class="hd" data-act="cfg"><h2>Aşamalar</h2><span class="mt" id="cfgInfo"></span></div>
+  <div id="cfg"></div>
+</div>
+
+<div class="card">
+  <div class="row">
+    <input type="text" id="newMat" placeholder="Yeni uçak numarası" maxlength="30">
+    <button class="p" data-act="addMat">Ekle</button>
+  </div>
+</div>
+
+</div>
+<div id="list"></div><div id="vL" hidden></div><div id="vM" hidden></div><div id="vJ" hidden></div>
+<p class="note" id="mode"></p>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY="malzeme-takip-v1";
+let S={stages:[],mats:{}},db=null,openId=null,cfgOpen=true,menuOpen=false,tab="a",lm="g",dd="",md="",openM=null,yr=new Date().getFullYear(),openS=null,delId=null,err="",lerr="",jd="",ro=false;
+try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&Array.isArray(r.stages)&&r.mats)S=r}catch(e){}
+S.types=S.types||[];S.staff=S.staff||{};S.leaves=S.leaves||{};S.mtypes=S.mtypes||[];S.ot=S.ot||{};S.jobs=S.jobs||{};S.extras=S.extras||{};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const fail=e=>{err="Kayıt sırasında sorun oldu, tekrar dene.";render()};
+function pCfg(){if(db)db.doc("config/stages").set({stages:S.stages}).catch(fail);else saveLocal()}
+function pMat(m){if(db)db.doc("materials/"+m.id).set(m).catch(fail);else saveLocal()}
+function pDel(id){if(db)db.doc("materials/"+id).delete().catch(fail);else saveLocal()}
+
+function render(f){
+  const a=document.activeElement;
+  if(!f&&a&&(a.tagName==="TEXTAREA"||a.tagName==="SELECT"||(a.tagName==="INPUT"&&a.closest("#cfg,#menuL,#menuM,#vL,#vM,#vJ"))))return;
+  const n=S.stages.length;document.body.classList.toggle("ro",ro);$(".menu").hidden=ro;if(ro)menuOpen=false;
+  $("#menu").hidden=!(menuOpen&&tab==="a");$("#menuL").hidden=!(menuOpen&&tab==="l");$("#list").hidden=tab!=="a";dd=dd||td();md=md||td();jd=jd||td();$("#vL").hidden=tab!=="l";$("#vM").hidden=tab!=="m";$("#vJ").hidden=tab!=="j";$("#tJ").className=tab==="j"?"on":"";$("#menuM").hidden=!(menuOpen&&tab==="m");$("#tM").className=tab==="m"?"on":"";$("#tA").className=tab==="a"?"on":"";$("#tL").className=tab==="l"?"on":"";$("#ttl").textContent={a:"Uçaklar",l:"İzinler",m:"Mesai",j:"Günlük"}[tab];$("#sb").textContent=tab==="a"?"Uçak numarasına dokun, aşamaları işaretle.":tab==="l"?"Gün seç: kim izinli, kim çalışıyor. Yıllık: toplamlar.":tab==="j"?"Çalışan personelin o gün yaptığı işi yaz.":"Cumartesi ve resmi tatil mesaisi.";if(tab==="j"){$("#vJ").innerHTML=vJHtml();$("#vJ").querySelectorAll("textarea.jb").forEach(grow)}if(tab==="m"){$("#menuM").innerHTML=menuOpen?menuMHtml():"";$("#vM").innerHTML=vMHtml()}if(tab==="l"){$("#menuL").innerHTML=menuOpen?menuLHtml():"";$("#vL").innerHTML=vLHtml()}
+  $("#cfgInfo").textContent=n+" aşama";
+  $("#cfg").innerHTML=cfgOpen?cfgHtml():"";
+  const ms=Object.values(S.mats).sort((x,y)=>(isDone(x)-isDone(y))||((y.t||0)-(x.t||0)));
+  $("#list").innerHTML=ms.length?ms.map(cardHtml).join(""):'<div class="empty">'+(n?"Henüz uçak yok. Sağ üstteki ☰ menüden ekleyebilirsin.":"Önce ☰ menüden aşamaları ekle, sonra uçak numarasını gir.")+"</div>";
+  $("#mode").textContent=err||(ro?"Sadece görüntüleme modundasın, değişiklik yapamazsın.":db?"Veriler ortak kaydediliyor.":"Veriler bu cihazda saklanıyor.");
+}
+function cfgHtml(){
+  let h=S.stages.map((s,i)=>'<div class="srow"><b>'+(i+1)+'</b><input type="text" value="'+esc(s.name)+'" data-id="'+esc(s.id)+'" maxlength="60">'
+   +'<button class="s" data-act="up" data-id="'+esc(s.id)+'"'+(i?"":" disabled")+'>↑</button>'
+   +'<button class="s" data-act="dn" data-id="'+esc(s.id)+'"'+(i<S.stages.length-1?"":" disabled")+'>↓</button>'
+   +'<button class="s d" data-act="delSt" data-id="'+esc(s.id)+'">'+(delId==="st"+s.id?"Emin misin?":"Sil")+"</button></div>").join("");
+  h+='<div class="row" style="margin-top:10px"><input type="text" id="newSt" placeholder="Yeni aşama adı" maxlength="60"><button class="p" data-act="addSt">Ekle</button></div>';
+  return h;
+}
+const isoL=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const isDone=m=>S.stages.length>0&&S.stages.every(s=>m.done&&m.done[s.id])?1:0;
+function cardHtml(m){
+  const n=S.stages.length,d=S.stages.filter(s=>m.done&&m.done[s.id]).length;
+  const cur=S.stages.find(s=>!(m.done&&m.done[s.id]));
+  const pct=n?Math.round(d/n*100):0;
+  let h='<div class="card"><div class="hd" data-act="tog" data-id="'+esc(m.id)+'"><div class="ac1"><svg class="ci'+(isDone(m)?' ok':'')+'"><use href="#jt"/></svg><div><div class="nm">'+esc(m.name)+'</div><div class="mt">'
+   +(isDone(m)?"Tüm aşamalar tamamlandı":(cur?"Sıradaki: "+esc(cur.name):"Aşama yok"))+(m.note?" · 📝":"")+'</div></div></div><span class="badge">'+d+"/"+n+"</span></div>"
+   +'<div class="seg'+(isDone(m)?' all':'')+'">'+S.stages.map(s=>'<i'+(m.done&&m.done[s.id]?' class="on"':'')+'></i>').join("")+'</div>';
+  if(openId===m.id){
+    h+=S.stages.map((s,i)=>{const t=m.done&&m.done[s.id];
+      return '<div class="sr"><button class="st'+(t?" on":"")+'" data-act="chk" data-id="'+esc(m.id)+'" data-st="'+esc(s.id)+'"><span class="bx">'+(t?"✓":"")+"</span><span>"+(i+1)+". "+esc(s.name)+"</span>"
+       +"</button>"+(t?'<input type="date" class="sd" data-sd="'+esc(m.id)+'" data-st="'+esc(s.id)+'" value="'+isoL(t)+'">':"")+"</div>"}).join("");
+    h+='<textarea class="note-in" data-nid="'+esc(m.id)+'" rows="3" maxlength="2000" placeholder="Not yaz...">'+esc(m.note||"")+'</textarea>';
+    h+='<div style="margin-top:10px"><button class="s d" data-act="delMat" data-id="'+esc(m.id)+'">'+(delId===m.id?"Silmek için tekrar dokun":"Uçağı sil")+"</button></div>";
+  }
+  return h+"</div>";
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]");if(!b)return;
+  const act=b.dataset.act,id=b.dataset.id;err="";lerr="";if(ro&&/^(add|del|chk|up|dn)/.test(act))return;
+  if(!/^del/.test(act))delId=null;
+  if(act==="cfg"){cfgOpen=true}
+  else if(act==="menu"){menuOpen=!menuOpen}
+  else if(act==="tog"){openId=openId===id?null:id}
+  else if(act==="addMat"){const i=$("#newMat"),v=i.value.trim();if(!v)return;const m={id:uid(),name:v,done:{},t:Date.now()};S.mats[m.id]=m;i.value="";openId=m.id;menuOpen=false;pMat(m)}
+  else if(act==="addSt"){const i=$("#newSt"),v=i.value.trim();if(!v)return;S.stages.push({id:uid(),name:v});pCfg()}
+  else if(act==="up"||act==="dn"){const i=S.stages.findIndex(s=>s.id===id),j=act==="up"?i-1:i+1;if(i<0||j<0||j>=S.stages.length)return;[S.stages[i],S.stages[j]]=[S.stages[j],S.stages[i]];pCfg()}
+  else if(act==="delSt"){if(delId==="st"+id){S.stages=S.stages.filter(s=>s.id!==id);delId=null;pCfg()}else delId="st"+id}
+  else if(act==="chk"){const m=S.mats[id];if(!m)return;m.done=m.done||{};const st=b.dataset.st;if(m.done[st])delete m.done[st];else m.done[st]=Date.now();pMat(m)}
+  else if(act==="delMat"){if(delId===id){delete S.mats[id];delId=null;openId=null;pDel(id)}else delId=id}
+  leaveActs(act,id,b);
+  render(true);
+  if(act==="addSt"){const i=$("#newSt");if(i)i.focus()}
+});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Enter")return;
+  if(e.target.id==="newMat")$("[data-act=addMat]").click();
+  else if(e.target.id==="newSt")$("[data-act=addSt]").click();
+  else if(e.target.dataset&&e.target.dataset.id&&e.target.closest("#cfg"))e.target.blur();
+});
+const H=()=>S.hpd>0?S.hpd:7.5;
+const hrs=(a,b)=>{const m=x=>{const p=x.split(":");return +p[0]*60+ +p[1]},s=m(a),e=m(b),o=Math.max(0,Math.min(e,810)-Math.max(s,750));return Math.round((e-s-o)/60*100)/100};
+const lh=l=>l.frac>0?l.frac*H():l.h>0?(l.from&&l.to?hrs(l.from,l.to):+l.h):H();
+const usedH=(s,t,y)=>Object.values(S.leaves).filter(l=>l.staff===s&&l.type===t&&l.date&&l.date.slice(0,4)===String(y)).reduce((a,l)=>a+lh(l),0);
+const dfmt=h=>String(+(h/H()).toFixed(2)).replace(".",",")+" gün";
+const fname=f=>f===0.5?"yarım gün":f===0.25?"çeyrek gün":"tam gün";
+const migT=()=>{let c=false;S.types.forEach(t=>{if(t.q===undefined&&t.fr===undefined&&/mazeret/i.test(t.name)){t.q=6;t.fr=true;c=true}else if(t.q===undefined&&t.fr===undefined&&!t.fd&&/refakat/i.test(t.name)){t.q=10;t.fr=false;t.fd=true;c=true}});if(c)pT()};
+const qh=(sid,ls)=>S.types.filter(t=>t.q>0).map(t=>{const x=ls.filter(l=>l.type===t.id),u=x.reduce((a,l)=>a+lh(l),0),cn=[["Tam",x.filter(l=>!(l.h>0)&&!(l.frac>0)).length],["Yarım",x.filter(l=>l.frac===0.5).length],["Çeyrek",x.filter(l=>l.frac===0.25).length]].filter(c=>c[1]);return '<div class="mt"><b>'+esc(t.name)+'</b>: '+dfmt(u)+' / '+t.q+' gün · kalan '+dfmt(Math.max(0,t.q*H()-u))+(cn.length?' ('+cn.map(c=>c[0]+' '+c[1]).join(", ")+')':"")+'</div>'}).join("");
+const fmt=h=>{const p=H(),d=Math.floor(h/p+1e-9),r=+(h-d*p).toFixed(2);return d||!r?d+" gün"+(r?" "+r+" saat":""):r+" saat"};
+const td=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const pT=()=>{if(db)db.doc("config/leave").set({types:S.types,mtypes:MT(),hpd:H()}).catch(fail);else saveLocal()};
+const pS=s=>{if(db)db.doc("staff/"+s.id).set(s).catch(fail);else saveLocal()};
+const pDS=id=>{if(db)db.doc("staff/"+id).delete().catch(fail);else saveLocal()};
+const pL=l=>{if(db)db.doc("leaves/"+l.id).set(l).catch(fail);else saveLocal()};
+const pDL=id=>{if(db)db.doc("leaves/"+id).delete().catch(fail);else saveLocal()};
+function menuLHtml(){
+  let h='<div class="card"><h2>İzin türleri</h2>'+S.types.map(t=>'<div class="srow"><input type="text" value="'+esc(t.name)+'" data-tid="'+esc(t.id)+'" maxlength="40"><button class="s d" data-act="delT" data-id="'+esc(t.id)+'">'+(delId==="t"+t.id?"Emin misin?":"Sil")+'</button></div><div class="row mt" style="margin:0 0 10px;flex-wrap:wrap">Yıllık hak <input type="number" style="width:70px" min="0" step="0.5" data-tq="'+esc(t.id)+'" value="'+(t.q>0?t.q:"")+'" placeholder="∞"> gün <label><input type="checkbox" data-tf="'+esc(t.id)+'"'+(t.fr?" checked":"")+'> çeyrek/yarım gün</label> <label><input type="checkbox" data-td="'+esc(t.id)+'"'+(t.fd?" checked":"")+'> sadece tam gün</label></div>').join("")
+   +'<div class="row" style="margin-top:10px"><input type="text" id="newT" placeholder="Yeni izin türü" maxlength="40"><button class="p" data-act="addT">Ekle</button></div></div>';
+  const ss=Object.values(S.staff).sort((a,b)=>a.name.localeCompare(b.name,"tr"));
+  h+='<div class="card"><h2>Personel</h2>'+ss.map(s=>'<div class="srow"><span style="flex:1;overflow-wrap:anywhere">'+esc(s.name)+'</span><button class="s d" data-act="delP" data-id="'+esc(s.id)+'">'+(delId==="p"+s.id?"İzinleriyle sil?":"Sil")+'</button></div>').join("")
+   +'<div class="row" style="margin-top:10px"><input type="text" id="newP" placeholder="Personel adı" maxlength="60"><button class="p" data-act="addP">Ekle</button></div></div>';
+  h+='<div class="card"><h2>Günlük çalışma süresi</h2><div class="row"><input type="number" style="width:90px" data-hpd="1" value="'+H()+'" min="1" max="24" step="0.5"><span class="mt">saat = 1 gün (saatlik izinleri güne çevirmek için)</span></div></div>';
+  return h;
+}
+function yearHtml(){
+  const ss=Object.values(S.staff).sort((a,b)=>a.name.localeCompare(b.name,"tr"));
+  if(!S.types.length||!ss.length)return '<div class="empty">Önce ☰ menüden izin türlerini ve personeli ekle.</div>';
+  const all=Object.values(S.leaves).filter(l=>l.date&&l.date.slice(0,4)===String(yr));
+  let h='<div class="row" style="justify-content:center;margin:6px 0"><button class="s" data-act="yr" data-d="-1">◀</button><b style="min-width:60px;text-align:center">'+yr+'</b><button class="s" data-act="yr" data-d="1">▶</button></div>';
+  return h+ss.map(s=>{
+    const ls=all.filter(l=>l.staff===s.id),u=lh,by=S.types.map(t=>[t.name,ls.filter(l=>l.type===t.id).reduce((a,l)=>a+u(l),0),t]).filter(x=>x[1]),tot=ls.reduce((a,l)=>a+u(l),0);
+    let c='<div class="card"><div class="hd" data-act="stf" data-id="'+esc(s.id)+'"><div><div class="nm">'+esc(s.name)+'</div><div class="mt">'+(by.length?by.map(x=>esc(x[0])+": "+(x[2].q>0||x[2].fr?dfmt(x[1]):fmt(x[1]))).join(" · "):"Bu yıl izin yok")+'</div>'+qh(s.id,ls)+'</div><span class="badge">'+fmt(tot)+"</span></div>";
+    if(openS===s.id){
+      c+=ls.sort((a,b)=>b.date.localeCompare(a.date)).map(l=>{const t=S.types.find(x=>x.id===l.type);return '<div class="srow"><span style="flex:1">'+esc(new Date(l.date+"T00:00:00").toLocaleDateString("tr-TR",{day:"numeric",month:"short",weekday:"short"}))+" · "+esc(t?t.name:"(silinmiş tür)")+(l.frac>0?" · "+fname(l.frac):l.h>0?" · "+(l.from?esc(l.from)+"–"+esc(l.to)+" ":"")+esc(lh(l))+" saat":"")+'</span><button class="s d" data-act="delL" data-id="'+esc(l.id)+'">'+(delId==="l"+l.id?"Emin misin?":"Sil")+"</button></div>"}).join("")||'<div class="mt" style="margin:8px 0">Bu yıl kayıtlı izin yok.</div>';
+    }
+    return c+"</div>"}).join("");
+}
+function leaveActs(a,id,b){
+  if(a==="tab"){tab=b.dataset.t;menuOpen=false}
+  else if(a==="mst"){openM=openM===id?null:id}
+  else if(a==="lm"){lm=b.dataset.v}
+  else if(a==="dday"){dd=addD(dd,+b.dataset.d)}
+  else if(a==="mday"){md=addD(md,+b.dataset.d)}
+  else if(a==="jday"){jd=addD(jd,+b.dataset.d)}
+  else if(a==="addMT"){const i=$("#newMT"),v=i.value.trim();if(!v)return;S.mtypes=MT().concat([{id:uid(),name:v}]);pT()}
+  else if(a==="delMT"){if(delId==="m"+id){S.mtypes=MT().filter(t=>t.id!==id);delId=null;pT()}else delId="m"+id}
+  else if(a==="addO"){const staff=$("#oS").value,type=$("#oT").value;if(!staff||!type)return;const o={id:staff+"_"+md,staff,type,date:md};S.ot=OT();S.ot[o.id]=o;pO(o)}
+  else if(a==="delO"){if(delId==="o"+id){delete S.ot[id];delId=null;pDO(id)}else delId="o"+id}
+  else if(a==="yr"){yr+=+b.dataset.d}
+  else if(a==="stf"){openS=openS===id?null:id}
+  else if(a==="addT"){const i=$("#newT"),v=i.value.trim();if(!v)return;S.types.push({id:uid(),name:v});migT();pT()}
+  else if(a==="delT"){if(delId==="t"+id){S.types=S.types.filter(t=>t.id!==id);delId=null;pT()}else delId="t"+id}
+  else if(a==="addP"){const i=$("#newP"),v=i.value.trim();if(!v)return;const s={id:uid(),name:v,t:Date.now()};S.staff[s.id]=s;i.value="";pS(s)}
+  else if(a==="delP"){if(delId==="p"+id){delete S.staff[id];Object.values(S.leaves).filter(l=>l.staff===id).forEach(l=>{delete S.leaves[l.id];pDL(l.id)});Object.values(OT()).filter(o=>o.staff===id).forEach(o=>{delete S.ot[o.id];pDO(o.id)});if(openS===id)openS=null;delId=null;pDS(id)}else delId="p"+id}
+  else if(a==="delL"){if(delId==="l"+id){delete S.leaves[id];delId=null;pDL(id)}else delId="l"+id}
+  else if(a==="addL"){
+    if(!id&&$("#fP"))id=$("#fP").value;if(!id)return;
+    const type=$("#fT").value,st=$("#fD").value,en=$("#fE").value||st,wk=$("#fW").checked,fa=$("#fA").value,fb=$("#fB").value,T=S.types.find(x=>x.id===type),fr=T&&T.fr&&$("#fF")?+$("#fF").value||1:1,nl=[];
+    if(!st||!type)return;
+    if(T&&T.fd&&(fa||fb)){lerr=T.name+" sadece tam gün olarak kullanılabilir, saat aralığını boş bırak.";return}
+    if(fa||fb){const m=x=>{const p=x.split(":");return +p[0]*60+ +p[1]};if(!fa||!fb||m(fb)<=m(fa)){lerr="Saat aralığı hatalı: başlangıç ve bitiş saatini doldur (bitiş daha geç olmalı).";return}const hh=hrs(fa,fb);if(hh<=0){lerr="Bu saatler tamamen öğle molası (12:30–13:30) içinde, izin sayılmaz.";return}const l={id:id+"_"+st+"_h"+type+"_"+fa.replace(":",""),staff:id,type,date:st,h:hh,from:fa,to:fb};nl.push(l);dd=st}else if(fr<1){nl.push({id:id+"_"+st+"_f"+type+"_"+uid(),staff:id,type,date:st,frac:fr})}else{
+    const d=new Date(st+"T00:00:00Z"),end=new Date((en<st?st:en)+"T00:00:00Z");
+    for(let n=0;d<=end&&n<62;n++,d.setUTCDate(d.getUTCDate()+1)){
+      const g=d.getUTCDay();if(wk&&(g===0||g===6))continue;
+      const iso=d.toISOString().slice(0,10),l={id:id+"_"+iso,staff:id,type,date:iso};
+      nl.push(l);
+    }}
+    if(!nl.length){lerr="Seçilen günler hafta sonuna denk geliyor, kayıt eklenmedi. Hafta sonu için 'Hafta sonlarını sayma' kutusunun işaretini kaldır.";return}
+    const T0=T&&T.q>0?T.q*H():0,ad=nl.reduce((a,l)=>a+lh(l),0),us=usedH(id,type,+st.slice(0,4));
+    if(T0&&us+ad>T0+1e-6){lerr=T.name+" için yıllık hak aşılıyor, kalan: "+dfmt(Math.max(0,T0-us))+".";return}
+    nl.forEach(l=>{S.leaves[l.id]=l;pL(l)});yr=+st.slice(0,4);dd=st;
+  }
+}
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.sd){const m=S.mats[t.dataset.sd];if(m&&!ro&&t.value&&m.done&&m.done[t.dataset.st]){m.done[t.dataset.st]=new Date(t.value+"T12:00:00").getTime();pMat(m)}render(true);return}if(t.id==="fT"){const x=S.types.find(y=>y.id===t.value),w=$("#fFw");if(w)w.hidden=!(x&&x.fr)}else if(t.dataset&&t.dataset.tq){const x=S.types.find(y=>y.id===t.dataset.tq);if(x){x.q=+t.value>0?+t.value:null;pT()}render(true)}else if(t.dataset&&t.dataset.tf){const x=S.types.find(y=>y.id===t.dataset.tf);if(x){x.fr=t.checked;if(x.fr)x.fd=false;pT()}render(true)}else if(t.dataset&&t.dataset.td){const x=S.types.find(y=>y.id===t.dataset.td);if(x){x.fd=t.checked;if(x.fd)x.fr=false;pT()}render(true)}else if(t.id==="ddIn"){if(t.value)dd=t.value;render(true)}else if(t.id==="jdIn"){if(t.value)jd=t.value;render(true)}else if(t.id==="mdIn"){if(t.value)md=t.value;render(true)}else if(t.dataset&&t.dataset.mid){const x=MT().find(y=>y.id===t.dataset.mid),v=t.value.trim();if(x&&v){x.name=v;pT()}else if(x)t.value=x.name;render(true)}else if(t.dataset&&t.dataset.hpd){S.hpd=+t.value>0?+t.value:7.5;pT();render(true)}else if(t.dataset&&t.dataset.tid){const x=S.types.find(y=>y.id===t.dataset.tid),v=t.value.trim();if(x&&v){x.name=v;pT()}else if(x)t.value=x.name;render(true)}});
+document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;if(e.target.id==="newT")$("[data-act=addT]").click();else if(e.target.id==="newP")$("[data-act=addP]").click()});
+const addD=(s,n)=>{const d=new Date(s+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const OT=()=>S.ot||{},MT=()=>S.mtypes||[];
+const sorted=()=>Object.values(S.staff).sort((a,b)=>a.name.localeCompare(b.name,"tr"));
+const dayName=s=>new Date(s+"T00:00:00").toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric",weekday:"long"});
+const pO=o=>{if(db)db.doc("overtime/"+o.id).set(o).catch(fail);else saveLocal()};
+const pDO=id=>{if(db)db.doc("overtime/"+id).delete().catch(fail);else saveLocal()};
+const nav=(a,v,n)=>'<div class="row" style="justify-content:center;margin:6px 0"><button class="s" data-act="'+a+'" data-d="-1">◀</button><input type="date" id="'+n+'" value="'+esc(v)+'" style="width:auto"><button class="s" data-act="'+a+'" data-d="1">▶</button></div>';
+function vLHtml(){
+  return '<div class="tabs"><button data-act="lm" data-v="g" class="'+(lm==="g"?"on":"")+'">Günlük</button><button data-act="lm" data-v="y" class="'+(lm==="y"?"on":"")+'">Yıllık</button></div>'+(lm==="g"?dayHtml():yearHtml());
+}
+function dayForm(ss){
+  return '<div class="card ed"><h2>İzin ekle</h2><div class="lb">Personel</div><select id="fP">'+ss.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join("")+'</select><div class="lb">İzin türü</div><select id="fT">'+S.types.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join("")+'</select><div id="fFw"'+(S.types[0]&&S.types[0].fr?"":" hidden")+'><div class="lb">Süre (yarım/çeyrek seçilirse sadece başlangıç günü kaydedilir)</div><select id="fF"><option value="1">Tam gün</option><option value="0.5">Yarım gün</option><option value="0.25">Çeyrek gün</option></select></div><div class="row"><div style="flex:1;min-width:0"><div class="lb">Başlangıç</div><input type="date" id="fD" value="'+esc(dd)+'"></div><div style="flex:1;min-width:0"><div class="lb">Bitiş (isteğe bağlı)</div><input type="date" id="fE"></div></div><div class="lb">Saatlik izin ise saat aralığı (tam gün için boş bırak; 12:30–13:30 öğle molası sayılmaz)</div><div class="row"><input type="time" id="fA"><input type="time" id="fB"></div><label class="mt" style="display:block;margin:8px 0"><input type="checkbox" id="fW" checked> Hafta sonlarını sayma</label>'+(lerr?'<div class="mt" style="color:var(--dn);margin-bottom:8px">'+esc(lerr)+'</div>':"")+'<button class="p" data-act="addL">İzin ekle</button></div>';
+}
+function dayHtml(){
+  const ss=sorted();
+  if(!ss.length)return '<div class="empty">Önce ☰ menüden personeli ekle.</div>';
+  const ls=Object.values(S.leaves).filter(l=>l.date===dd&&S.staff[l.staff]).sort((a,b)=>S.staff[a.staff].name.localeCompare(S.staff[b.staff].name,"tr"));
+  const full=new Set(ls.filter(l=>!(l.h>0)&&!(l.frac>0)).map(l=>l.staff));
+  const g=new Date(dd+"T00:00:00").getDay(),wk=g===0||g===6;
+  const tn=id=>{const t=S.types.find(x=>x.id===id);return t?t.name:"(silinmiş tür)"};
+  const li=ls.map(l=>'<div style="margin:6px 0"><span class="nm">'+esc(S.staff[l.staff].name)+'</span> <span class="mt">· '+esc(tn(l.type))+(l.frac>0?" · "+fname(l.frac):l.h>0?" · "+(l.from?esc(l.from)+"–"+esc(l.to)+" ":"")+"("+esc(lh(l))+" saat)":" · tam gün")+"</span></div>").join("")||'<div class="mt" style="margin:6px 0">İzinli personel yok.</div>';
+  const wa=wk?Object.values(OT()).filter(o=>o.date===dd&&S.staff[o.staff]).map(o=>{const t=MT().find(x=>x.id===o.type);return '<span class="nm">'+esc(S.staff[o.staff].name)+'</span> <span class="mt">· Mesai: '+esc(t?t.name:"?")+"</span>"}):ss.filter(s=>!full.has(s.id)).map(s=>'<span class="nm">'+esc(s.name)+"</span>"+(ls.some(l=>l.staff===s.id)?' <span class="mt">· kısmen izinli</span>':""));
+  return nav("dday",dd,"ddIn")+'<div class="mt" style="text-align:center">'+esc(dayName(dd))+(wk?" · hafta sonu":"")+'</div>'
+   +'<div class="card"><h2>İzinli ('+new Set(ls.map(l=>l.staff)).size+')</h2>'+li+'</div>'
+   +'<div class="card"><h2>'+(wk?"Mesaide":"İşte")+' ('+wa.length+')</h2>'+(wa.map(x=>'<div style="margin:6px 0">'+x+"</div>").join("")||'<div class="mt" style="margin:6px 0">'+(wk?"Hafta sonu tatil, mesai kaydı yok.":"Kimse yok.")+"</div>")+"</div>"+(S.types.length?dayForm(ss):'<div class="empty">İzin eklemek için önce ☰ menüden izin türlerini ekle.</div>');
+}
+function menuMHtml(){
+  return '<div class="card"><h2>Mesai türleri</h2>'+MT().map(t=>'<div class="srow"><input type="text" value="'+esc(t.name)+'" data-mid="'+esc(t.id)+'" maxlength="40"><button class="s d" data-act="delMT" data-id="'+esc(t.id)+'">'+(delId==="m"+t.id?"Emin misin?":"Sil")+'</button></div>').join("")
+   +'<div class="row" style="margin-top:10px"><input type="text" id="newMT" placeholder="Yeni mesai türü" maxlength="40"><button class="p" data-act="addMT">Ekle</button></div></div><div class="note" style="margin:6px 0 12px">Personel, İzinler sekmesindeki ☰ menüden eklenir.</div>';
+}
+function vMHtml(){
+  const ss=sorted(),mt=MT();
+  if(!mt.length||!ss.length)return '<div class="empty">Önce mesai türlerini (bu sekmedeki ☰) ve personeli (İzinler sekmesindeki ☰) ekle.</div>';
+  const day=Object.values(OT()).filter(o=>o.date===md&&S.staff[o.staff]);
+  const tn=id=>{const t=mt.find(x=>x.id===id);return t?t.name:"(silinmiş tür)"};
+  let h=nav("mday",md,"mdIn")+'<div class="mt" style="text-align:center">'+esc(dayName(md))+'</div>';
+  h+='<div class="card"><h2>Mesai yapanlar ('+day.length+')</h2>'+(day.map(o=>'<div class="srow"><span style="flex:1"><span class="nm">'+esc(S.staff[o.staff].name)+'</span> · '+esc(tn(o.type))+'</span><button class="s d" data-act="delO" data-id="'+esc(o.id)+'">'+(delId==="o"+o.id?"Emin misin?":"Sil")+"</button></div>").join("")||'<div class="mt" style="margin:6px 0">Bu gün için kayıt yok.</div>')
+   +'<div class="oform"><div class="lb">Personel</div><select id="oS">'+ss.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+"</option>").join("")+'</select><div class="lb">Mesai türü</div><select id="oT">'+mt.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+"</option>").join("")+'</select><button class="p" style="margin-top:10px" data-act="addO">Mesai ekle</button></div></div>';
+  const y=md.slice(0,4),yo=Object.values(OT()).filter(o=>o.date&&o.date.slice(0,4)===y&&S.staff[o.staff]);
+  return h+'<div class="card"><h2>'+esc(y)+' özeti (isme dokun)</h2>'+(ss.map(s=>{const os=yo.filter(o=>o.staff===s.id);if(!os.length)return"";const by=mt.map(t=>[t.name,os.filter(o=>o.type===t.id).length]).filter(x=>x[1]);return '<div style="border-top:1px solid var(--ln);padding:6px 0"><div class="hd" data-act="mst" data-id="'+esc(s.id)+'"><span><span class="nm">'+esc(s.name)+'</span><div class="mt">'+by.map(x=>esc(x[0])+": "+x[1]).join(" · ")+'</div></span><span class="badge">'+os.length+" gün</span></div>"+(openM===s.id?os.sort((a,b)=>b.date.localeCompare(a.date)).map(o=>'<div class="srow"><span style="flex:1">'+esc(new Date(o.date+"T00:00:00").toLocaleDateString("tr-TR",{day:"numeric",month:"long",weekday:"long"}))+" · "+esc(tn(o.type))+'</span><button class="s d" data-act="delO" data-id="'+esc(o.id)+'">'+(delId==="o"+o.id?"Emin misin?":"Sil")+"</button></div>").join(""):"")+"</div>"}).join("")||'<div class="mt" style="margin:6px 0">Bu yıl mesai kaydı yok.</div>')+"</div>";
+}
+const pJ=j=>{if(db)db.doc("jobs/"+j.id).set(j).catch(fail);else saveLocal()};
+const pDJ=id=>{if(db)db.doc("jobs/"+id).delete().catch(fail);else saveLocal()};
+const jt={};
+document.addEventListener("input",e=>{const t=e.target;if(t.tagName!=="TEXTAREA"||!t.dataset.jid)return;const sid=t.dataset.jid,day=jd,id=sid+"_"+day,v=t.value,x={id,staff:sid,date:day,text:v};t.classList.toggle("fl",!!v.trim());S.jobs=S.jobs||{};if(v.trim())S.jobs[id]=x;else delete S.jobs[id];clearTimeout(jt[id]);jt[id]=setTimeout(()=>{if(v.trim())pJ(x);else pDJ(id)},600)});
+const grow=el=>{el.style.height="auto";el.style.height=(el.scrollHeight+2)+"px"};
+function exHtml(){const it=((S.extras||{})[jd]||{}).items||[];return '<div class="card" id="exL"><h2 style="text-align:center;font-weight:800;color:var(--tx);font-size:16px">Ekstra işler</h2>'+it.concat([""]).map(v=>'<textarea class="jb" rows="1" maxlength="1000" data-ex="1" placeholder="Ekstra iş...">'+esc(v)+'</textarea>').join("")+'</div>'}
+const pX=x=>{if(db)db.doc("extras/"+x.id).set(x).catch(fail);else saveLocal()};
+const pDX=id=>{if(db)db.doc("extras/"+id).delete().catch(fail);else saveLocal()};
+document.addEventListener("input",e=>{const t=e.target;if(t.tagName!=="TEXTAREA")return;if(t.classList.contains("jb"))grow(t);if(!t.dataset.ex)return;const box=$("#exL"),tas=[...box.querySelectorAll("textarea")],last=tas[tas.length-1];if(last.value.trim()){const n=document.createElement("textarea");n.className="jb";n.rows=1;n.maxLength=1000;n.placeholder="Ekstra iş...";n.dataset.ex="1";box.appendChild(n)}const day=jd,x={id:day,date:day,items:tas.map(a=>a.value).filter(v=>v.trim())};S.extras=S.extras||{};if(x.items.length)S.extras[day]=x;else delete S.extras[day];clearTimeout(jt["x"+day]);jt["x"+day]=setTimeout(()=>{if(x.items.length)pX(x);else pDX(day)},600)});
+function vJHtml(){
+  const ss=sorted();
+  if(!ss.length)return '<div class="empty">Önce İzinler sekmesindeki ☰ menüden personeli ekle.</div>';
+  const g=new Date(jd+"T00:00:00").getDay(),wk=g===0||g===6;
+  const full=new Set(Object.values(S.leaves).filter(l=>l.date===jd&&!(l.h>0)&&!(l.frac>0)).map(l=>l.staff));
+  const ot=new Set(Object.values(OT()).filter(o=>o.date===jd).map(o=>o.staff));
+  const ws=ss.filter(s=>wk?ot.has(s.id):!full.has(s.id)),J=S.jobs||{},fl=s=>(J[s.id+"_"+jd]&&J[s.id+"_"+jd].text.trim())?1:0;ws.sort((a,b)=>fl(a)-fl(b));
+  return nav("jday",jd,"jdIn")+'<div class="mt" style="text-align:center">'+esc(dayName(jd))+(wk?" · hafta sonu":"")+'</div><button class="p" id="shJ" style="display:block;width:100%;margin:8px 0">Paylaş</button><div class="card"><h2>Çalışanlar ('+ws.length+')</h2>'+(ws.map(s=>{const j=J[s.id+"_"+jd];return '<div style="border-top:1px solid var(--ln);padding:8px 0"><div class="nm">'+esc(s.name)+'</div><textarea class="jb'+(j&&j.text.trim()?" fl":"")+'" rows="1" maxlength="1000" data-jid="'+esc(s.id)+'" placeholder="Yaptığı iş...">'+esc(j?j.text:"")+'</textarea></div>'}).join("")||'<div class="mt" style="margin:6px 0">'+(wk?"Hafta sonu mesai kaydı yok.":"Kimse yok.")+'</div>')+'</div>'+exHtml();
+}
+let nt;
+document.addEventListener("input",e=>{const t=e.target;if(t.tagName!=="TEXTAREA"||!t.dataset.nid)return;const id=t.dataset.nid,m=S.mats[id];if(!m)return;m.note=t.value;clearTimeout(nt);nt=setTimeout(()=>{const x=S.mats[id];if(x)pMat(x)},600)});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.closest&&t.closest("#cfg")&&t.dataset.id){const s=S.stages.find(x=>x.id===t.dataset.id),v=t.value.trim();if(s&&v){s.name=v;pCfg()}else if(s)t.value=s.name;render(true)}
+});
+
+let dlx=null;
+(async()=>{try{if(window.claude){dlx=await claude.use("downloads")}}catch(e){}})();
+function jobsText(){
+  const J=S.jobs||{},L=["Günlük işler - "+jd.split("-").reverse().join(".")+" "+dayName(jd),""];
+  sorted().forEach(s=>{const j=J[s.id+"_"+jd];if(j&&j.text.trim())L.push("• "+s.name+": "+j.text.trim())});
+  const x=((S.extras||{})[jd]||{}).items||[];
+  if(x.length){L.push("","Ekstra işler:");x.forEach(v=>L.push("• "+v.trim()))}
+  return L.length>2?L.join("\n"):"";
+}
+function sharePanel(text){
+  const o=document.createElement("div");
+  o.style.cssText="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px";
+  o.innerHTML='<div class="card" style="width:100%;max-width:420px;margin:0"><h2>Notu paylaş</h2><textarea readonly rows="10" style="width:100%;box-sizing:border-box"></textarea><div class="mt" style="margin:8px 0"></div><button class="p" data-s="copy">Kopyala</button> <button class="p" data-s="file" hidden>Dosya olarak kaydet</button> <button data-s="close">Kapat</button></div>';
+  const ta=o.querySelector("textarea"),msg=o.querySelector(".mt");ta.value=text;
+  if(dlx)o.querySelector('[data-s=file]').hidden=false;
+  o.addEventListener("click",async e=>{
+    const k=e.target.dataset&&e.target.dataset.s;
+    if(k==="close"||e.target===o)o.remove();
+    else if(k==="copy"){let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch(x){ta.focus();ta.select();try{ok=document.execCommand("copy")}catch(y){}}msg.textContent=ok?"Kopyalandı. Notlar uygulamasına yapıştırabilirsin.":"Metne basılı tutup kopyala."}
+    else if(k==="file"){try{await dlx.save({filename:"gunluk-isler-"+jd+".txt",data:"\ufeff"+text})}catch(x){msg.textContent="Dosya kaydedilemedi."}}
+  });
+  document.body.appendChild(o);
+}
+document.addEventListener("click",async e=>{
+  if(!e.target.closest("#shJ"))return;
+  const text=jobsText();
+  if(!text){alertBox();return}
+  if(navigator.share){try{await navigator.share({text});return}catch(x){if(x&&x.name==="AbortError")return}}
+  sharePanel(text);
+});
+function alertBox(){const b=$("#shJ");b.textContent="Bu gün için yazılmış iş yok";setTimeout(()=>{b.textContent="Paylaş"},2000)}
+migT();render();
+
+firebase.initializeApp({apiKey:"AIzaSyD5rEZPsRdL32-_j39lT3hiS7PaO7oCzeU",authDomain:"hasan-ced96.firebaseapp.com",projectId:"hasan-ced96",appId:"1:532677417988:web:61ef1d996463291567a951"});
+const EDITORS=["editor@deneme.com"];
+const gate=document.createElement("div");
+gate.style.cssText="position:fixed;inset:0;z-index:999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px";
+gate.innerHTML='<div class="card" style="width:100%;max-width:340px"><h2>Giriş</h2><input id="em" type="email" placeholder="E-posta" style="width:100%;box-sizing:border-box;margin-bottom:8px"><input id="pw" type="password" placeholder="Şifre" style="width:100%;box-sizing:border-box;margin-bottom:8px;font-size:16px;padding:8px"><button class="p" id="go">Giriş yap</button><p id="gm"></p></div>';
+document.body.appendChild(gate);
+gate.querySelector("#go").onclick=()=>{const m=gate.querySelector("#gm");m.textContent="Bekleyin…";firebase.auth().signInWithEmailAndPassword(gate.querySelector("#em").value.trim(),gate.querySelector("#pw").value).catch(()=>{m.textContent="Giriş yapılamadı. E-posta ve şifreyi kontrol edin."})};
+const out=document.createElement("button");out.textContent="Çıkış yap";out.style.margin="16px";out.onclick=()=>firebase.auth().signOut().then(()=>location.reload());document.body.appendChild(out);
+let started=false;
+firebase.auth().onAuthStateChanged(u=>{
+  if(!u||started)return;started=true;gate.remove();
+  const d=firebase.firestore();db=d;ro=!EDITORS.includes(u.email);
+  S={stages:[],mats:{},types:[],staff:{},leaves:{},mtypes:[],ot:{},jobs:{},extras:{}};render(true);
+  d.doc("config/stages").onSnapshot(s=>{if(s.exists){const x=s.data();S.stages=Array.isArray(x.stages)?JSON.parse(JSON.stringify(x.stages)):[]}render()},fail);
+    d.collection("materials").onSnapshot(q=>{const m={};q.docs.forEach(x=>{const v=x.data();if(v)m[x.id]=Object.assign(JSON.parse(JSON.stringify(v)),{id:x.id})});S.mats=m;render()},fail);
+    d.doc("config/leave").onSnapshot(s=>{if(s.exists){const x=s.data();S.types=Array.isArray(x.types)?JSON.parse(JSON.stringify(x.types)):[];S.hpd=+x.hpd||7.5;S.mtypes=Array.isArray(x.mtypes)?JSON.parse(JSON.stringify(x.mtypes)):[];migT()}render()},fail);
+    const col=(n,k)=>d.collection(n).onSnapshot(q=>{const m={};q.docs.forEach(x=>{const v=x.data();if(v)m[x.id]=Object.assign(JSON.parse(JSON.stringify(v)),{id:x.id})});S[k]=m;render()},fail);
+    col("staff","staff");col("leaves","leaves");col("overtime","ot");col("jobs","jobs");col("extras","extras");
+    
+});
+</script>
+</body>
+</html>
