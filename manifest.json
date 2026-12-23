@@ -1,0 +1,1 @@
+{"name": "Uçak Aşama Takibi", "short_name": "Uçak Takip", "start_url": "./", "display": "standalone", "background_color": "#39444f", "theme_color": "#39444f", "icons": [{"src": "simge.png", "sizes": "512x512", "type": "image/png"}]}
