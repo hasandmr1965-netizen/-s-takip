@@ -327,30 +327,12 @@ gate.innerHTML='<div class="card" style="width:100%;max-width:340px"><h2>Giriş<
 document.body.appendChild(gate);
 gate.querySelector("#go").onclick=()=>{const m=gate.querySelector("#gm");m.textContent="Bekleyin…";firebase.auth().signInWithEmailAndPassword(gate.querySelector("#em").value.trim(),gate.querySelector("#pw").value).catch(()=>{m.textContent="Giriş yapılamadı. E-posta ve şifreyi kontrol edin."})};
 const out=document.createElement("button");out.textContent="Çıkış yap";out.style.margin="16px";out.onclick=()=>firebase.auth().signOut().then(()=>location.reload());document.body.appendChild(out);
-const imp=document.createElement("label");imp.hidden=true;imp.className="card";imp.style.display="block";imp.innerHTML='<b>Eski kayıtları aktar (bir kez)</b><br><input type="file" accept=".json,application/json"><div class="mt"></div>';$("main").appendChild(imp);
-let imported=true;
-const showImp=()=>{imp.hidden=ro||imported;imp.style.display=imp.hidden?"none":"block"};showImp();
-imp.querySelector("input").addEventListener("change",async e=>{
-  const f=e.target.files[0];if(!f||ro)return;const msg=imp.querySelector(".mt");
-  try{
-    const docs=JSON.parse(await f.text()).docs,keys=Object.keys(docs||{});
-    if(!keys.length)throw 0;
-    if(!confirm("Sitedeki deneme kayıtları silinip "+keys.length+" kayıt aktarılacak. Devam edilsin mi?"))return;
-    msg.textContent="Aktarılıyor…";
-    for(const c of ["materials","staff","leaves","overtime","jobs","extras","config"]){const q=await db.collection(c).get();for(const x of q.docs)if(!docs[c+"/"+x.id])await x.ref.delete()}
-    for(const k of keys)await db.doc(k).set(docs[k]);
-    await db.doc("config/imported").set({t:Date.now()});
-    msg.textContent="Aktarım tamam ✓";
-  }catch(x){msg.textContent="Aktarılamadı. Dosyayı kontrol edip tekrar dene."}
-  e.target.value="";
-});
 let started=false;
 firebase.auth().onAuthStateChanged(u=>{
   if(!u||started)return;started=true;gate.remove();
   const d=firebase.firestore();db=d;ro=true;
   S={stages:[],mats:{},types:[],staff:{},leaves:{},mtypes:[],ot:{},jobs:{},extras:{}};render(true);
-  d.doc("rolecheck/"+u.uid).set({t:Date.now()}).then(()=>{ro=false;migT();render(true);showImp()}).catch(()=>{});
-  d.doc("config/imported").onSnapshot(s=>{imported=s.exists;showImp()},()=>{});
+  d.doc("rolecheck/"+u.uid).set({t:Date.now()}).then(()=>{ro=false;migT();render(true)}).catch(()=>{});
   d.doc("config/stages").onSnapshot(s=>{if(s.exists){const x=s.data();S.stages=Array.isArray(x.stages)?JSON.parse(JSON.stringify(x.stages)):[]}render()},fail);
   d.doc("config/leave").onSnapshot(s=>{if(s.exists){const x=s.data();S.types=Array.isArray(x.types)?JSON.parse(JSON.stringify(x.types)):[];S.hpd=+x.hpd||7.5;S.mtypes=Array.isArray(x.mtypes)?JSON.parse(JSON.stringify(x.mtypes)):[];migT()}render()},fail);
   const col=(n,k)=>d.collection(n).onSnapshot(q=>{const m={};q.docs.forEach(x=>{const v=x.data();if(v)m[x.id]=Object.assign(JSON.parse(JSON.stringify(v)),{id:x.id})});S[k]=m;render()},fail);
