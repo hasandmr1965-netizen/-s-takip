@@ -94,6 +94,7 @@ function render(f){
   $("#cfg").innerHTML=cfgOpen?cfgHtml():"";
   const ms=Object.values(S.mats).sort((x,y)=>(isDone(x)-isDone(y))||((y.t||0)-(x.t||0)));
   $("#list").innerHTML=ms.length?ms.map(cardHtml).join(""):'<div class="empty">'+(n?"Henüz uçak yok. Sağ üstteki ☰ menüden ekleyebilirsin.":"Önce ☰ menüden aşamaları ekle, sonra uçak numarasını gir.")+"</div>";
+  $("#list").querySelectorAll("textarea.jb").forEach(grow);
   $("#mode").textContent=err||(ro?"Sadece görüntüleme modundasın, değişiklik yapamazsın.":db?"Veriler ortak kaydediliyor.":"Veriler bu cihazda saklanıyor.");
 }
 function cfgHtml(){
@@ -117,7 +118,7 @@ function cardHtml(m){
     h+=S.stages.map((s,i)=>{const t=m.done&&m.done[s.id];
       return '<div class="sr"><button class="st'+(t?" on":"")+'" data-act="chk" data-id="'+esc(m.id)+'" data-st="'+esc(s.id)+'"><span class="bx">'+(t?"✓":"")+"</span><span>"+(i+1)+". "+esc(s.name)+"</span>"
        +"</button>"+(t?'<input type="date" class="sd" data-sd="'+esc(m.id)+'" data-st="'+esc(s.id)+'" value="'+isoL(t)+'">':"")+"</div>"}).join("");
-    h+='<textarea class="note-in" data-nid="'+esc(m.id)+'" rows="3" maxlength="2000" placeholder="Not yaz...">'+esc(m.note||"")+'</textarea>';
+    h+='<div class="nts" style="margin-top:8px">'+(m.notes||(m.note?[m.note]:[])).concat([""]).map(v=>'<textarea class="jb" rows="1" maxlength="2000" data-nid="'+esc(m.id)+'" placeholder="Not yaz...">'+esc(v)+'</textarea>').join("")+'</div>';
     h+='<div style="margin-top:10px"><button class="s d" data-act="delMat" data-id="'+esc(m.id)+'">'+(delId===m.id?"Silmek için tekrar dokun":"Uçağı sil")+"</button></div>";
   }
   return h+"</div>";
@@ -155,7 +156,7 @@ const migT=()=>{let c=false;S.types.forEach(t=>{if(t.q===undefined&&t.fr===undef
 const qh=(sid,ls)=>S.types.filter(t=>t.q>0).map(t=>{const x=ls.filter(l=>l.type===t.id),u=x.reduce((a,l)=>a+lh(l),0),cn=[["Tam",x.filter(l=>!(l.h>0)&&!(l.frac>0)).length],["Yarım",x.filter(l=>l.frac===0.5).length],["Çeyrek",x.filter(l=>l.frac===0.25).length]].filter(c=>c[1]);return '<div class="mt"><b>'+esc(t.name)+'</b>: '+dfmt(u)+' / '+t.q+' gün · kalan '+dfmt(Math.max(0,t.q*H()-u))+(cn.length?' ('+cn.map(c=>c[0]+' '+c[1]).join(", ")+')':"")+'</div>'}).join("");
 const fmt=h=>{const p=H(),d=Math.floor(h/p+1e-9),r=+(h-d*p).toFixed(2);return d||!r?d+" gün"+(r?" "+r+" saat":""):r+" saat"};
 const td=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-const pT=()=>{if(db)db.doc("config/leave").set({types:S.types,mtypes:MT(),hpd:H()}).catch(fail);else saveLocal()};
+const pT=()=>{if(db&&ro)return;if(db)db.doc("config/leave").set({types:S.types,mtypes:MT(),hpd:H()}).catch(fail);else saveLocal()};
 const pS=s=>{if(db)db.doc("staff/"+s.id).set(s).catch(fail);else saveLocal()};
 const pDS=id=>{if(db)db.doc("staff/"+id).delete().catch(fail);else saveLocal()};
 const pL=l=>{if(db)db.doc("leaves/"+l.id).set(l).catch(fail);else saveLocal()};
@@ -276,11 +277,11 @@ function vJHtml(){
   const g=new Date(jd+"T00:00:00").getDay(),wk=g===0||g===6;
   const full=new Set(Object.values(S.leaves).filter(l=>l.date===jd&&!(l.h>0)&&!(l.frac>0)).map(l=>l.staff));
   const ot=new Set(Object.values(OT()).filter(o=>o.date===jd).map(o=>o.staff));
-  const ws=ss.filter(s=>wk?ot.has(s.id):!full.has(s.id)),J=S.jobs||{},fl=s=>(J[s.id+"_"+jd]&&J[s.id+"_"+jd].text.trim())?1:0;ws.sort((a,b)=>fl(a)-fl(b));
+  const ws=ss.filter(s=>wk?ot.has(s.id):!full.has(s.id)),J=S.jobs||{},fl=s=>(J[s.id+"_"+jd]&&J[s.id+"_"+jd].text.trim())?1:0;const jx=s=>fl(s)?J[s.id+"_"+jd].text.trim():"";ws.sort((a,b)=>jx(a).localeCompare(jx(b),"tr"));
   return nav("jday",jd,"jdIn")+'<div class="mt" style="text-align:center">'+esc(dayName(jd))+(wk?" · hafta sonu":"")+'</div><button class="p" id="shJ" style="display:block;width:100%;margin:8px 0">Paylaş</button><div class="card"><h2>Çalışanlar ('+ws.length+')</h2>'+(ws.map(s=>{const j=J[s.id+"_"+jd];return '<div style="border-top:1px solid var(--ln);padding:8px 0"><div class="nm">'+esc(s.name)+'</div><textarea class="jb'+(j&&j.text.trim()?" fl":"")+'" rows="1" maxlength="1000" data-jid="'+esc(s.id)+'" placeholder="Yaptığı iş...">'+esc(j?j.text:"")+'</textarea></div>'}).join("")||'<div class="mt" style="margin:6px 0">'+(wk?"Hafta sonu mesai kaydı yok.":"Kimse yok.")+'</div>')+'</div>'+exHtml();
 }
 let nt;
-document.addEventListener("input",e=>{const t=e.target;if(t.tagName!=="TEXTAREA"||!t.dataset.nid)return;const id=t.dataset.nid,m=S.mats[id];if(!m)return;m.note=t.value;clearTimeout(nt);nt=setTimeout(()=>{const x=S.mats[id];if(x)pMat(x)},600)});
+document.addEventListener("input",e=>{const t=e.target;if(t.tagName!=="TEXTAREA"||!t.dataset.nid)return;const id=t.dataset.nid,m=S.mats[id];if(!m)return;const box=t.closest(".nts"),tas=[...box.querySelectorAll("textarea")];if(tas[tas.length-1].value.trim()){const x=t.cloneNode();x.value="";x.style.height="";box.appendChild(x)}m.notes=tas.map(a=>a.value).filter(v=>v.trim());m.note=m.notes.join("\n");clearTimeout(nt);nt=setTimeout(()=>{const x=S.mats[id];if(x)pMat(x)},600)});
 document.addEventListener("change",e=>{
   const t=e.target;
   if(t.closest&&t.closest("#cfg")&&t.dataset.id){const s=S.stages.find(x=>x.id===t.dataset.id),v=t.value.trim();if(s&&v){s.name=v;pCfg()}else if(s)t.value=s.name;render(true)}
@@ -290,7 +291,7 @@ let dlx=null;
 (async()=>{try{if(window.claude){dlx=await claude.use("downloads")}}catch(e){}})();
 function jobsText(){
   const J=S.jobs||{},L=["Günlük işler - "+jd.split("-").reverse().join(".")+" "+dayName(jd),""];
-  sorted().forEach(s=>{const j=J[s.id+"_"+jd];if(j&&j.text.trim())L.push("• "+s.name+": "+j.text.trim())});
+  const jv=s=>((J[s.id+"_"+jd]||{}).text||"").trim();sorted().sort((a,b)=>jv(a).localeCompare(jv(b),"tr")).forEach(s=>{const j=J[s.id+"_"+jd];if(j&&j.text.trim())L.push("• "+s.name+": "+j.text.trim())});
   const x=((S.extras||{})[jd]||{}).items||[];
   if(x.length){L.push("","Ekstra işler:");x.forEach(v=>L.push("• "+v.trim()))}
   return L.length>2?L.join("\n"):"";
@@ -320,24 +321,40 @@ function alertBox(){const b=$("#shJ");b.textContent="Bu gün için yazılmış i
 migT();render();
 
 firebase.initializeApp({apiKey:"AIzaSyD5rEZPsRdL32-_j39lT3hiS7PaO7oCzeU",authDomain:"hasan-ced96.firebaseapp.com",projectId:"hasan-ced96",appId:"1:532677417988:web:61ef1d996463291567a951"});
-const EDITORS=["editor@deneme.com"];
 const gate=document.createElement("div");
 gate.style.cssText="position:fixed;inset:0;z-index:999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px";
-gate.innerHTML='<div class="card" style="width:100%;max-width:340px"><h2>Giriş</h2><input id="em" type="email" placeholder="E-posta" style="width:100%;box-sizing:border-box;margin-bottom:8px"><input id="pw" type="password" placeholder="Şifre" style="width:100%;box-sizing:border-box;margin-bottom:8px;font-size:16px;padding:8px"><button class="p" id="go">Giriş yap</button><p id="gm"></p></div>';
+gate.innerHTML='<div class="card" style="width:100%;max-width:340px"><h2>Giriş</h2><input id="em" type="text" inputmode="email" autocapitalize="none" placeholder="E-posta" style="width:100%;margin:8px 0"><input id="pw" type="password" placeholder="Şifre" style="width:100%;margin-bottom:8px;font:inherit;padding:10px"><button class="p" id="go">Giriş yap</button><p id="gm"></p></div>';
 document.body.appendChild(gate);
 gate.querySelector("#go").onclick=()=>{const m=gate.querySelector("#gm");m.textContent="Bekleyin…";firebase.auth().signInWithEmailAndPassword(gate.querySelector("#em").value.trim(),gate.querySelector("#pw").value).catch(()=>{m.textContent="Giriş yapılamadı. E-posta ve şifreyi kontrol edin."})};
 const out=document.createElement("button");out.textContent="Çıkış yap";out.style.margin="16px";out.onclick=()=>firebase.auth().signOut().then(()=>location.reload());document.body.appendChild(out);
+const imp=document.createElement("label");imp.hidden=true;imp.className="card";imp.style.display="block";imp.innerHTML='<b>Eski kayıtları aktar (bir kez)</b><br><input type="file" accept=".json,application/json"><div class="mt"></div>';$("main").appendChild(imp);
+let imported=true;
+const showImp=()=>{imp.hidden=ro||imported;imp.style.display=imp.hidden?"none":"block"};showImp();
+imp.querySelector("input").addEventListener("change",async e=>{
+  const f=e.target.files[0];if(!f||ro)return;const msg=imp.querySelector(".mt");
+  try{
+    const docs=JSON.parse(await f.text()).docs,keys=Object.keys(docs||{});
+    if(!keys.length)throw 0;
+    if(!confirm("Sitedeki deneme kayıtları silinip "+keys.length+" kayıt aktarılacak. Devam edilsin mi?"))return;
+    msg.textContent="Aktarılıyor…";
+    for(const c of ["materials","staff","leaves","overtime","jobs","extras","config"]){const q=await db.collection(c).get();for(const x of q.docs)if(!docs[c+"/"+x.id])await x.ref.delete()}
+    for(const k of keys)await db.doc(k).set(docs[k]);
+    await db.doc("config/imported").set({t:Date.now()});
+    msg.textContent="Aktarım tamam ✓";
+  }catch(x){msg.textContent="Aktarılamadı. Dosyayı kontrol edip tekrar dene."}
+  e.target.value="";
+});
 let started=false;
 firebase.auth().onAuthStateChanged(u=>{
   if(!u||started)return;started=true;gate.remove();
-  const d=firebase.firestore();db=d;ro=!EDITORS.includes(u.email);
+  const d=firebase.firestore();db=d;ro=true;
   S={stages:[],mats:{},types:[],staff:{},leaves:{},mtypes:[],ot:{},jobs:{},extras:{}};render(true);
+  d.doc("rolecheck/"+u.uid).set({t:Date.now()}).then(()=>{ro=false;migT();render(true);showImp()}).catch(()=>{});
+  d.doc("config/imported").onSnapshot(s=>{imported=s.exists;showImp()},()=>{});
   d.doc("config/stages").onSnapshot(s=>{if(s.exists){const x=s.data();S.stages=Array.isArray(x.stages)?JSON.parse(JSON.stringify(x.stages)):[]}render()},fail);
-    d.collection("materials").onSnapshot(q=>{const m={};q.docs.forEach(x=>{const v=x.data();if(v)m[x.id]=Object.assign(JSON.parse(JSON.stringify(v)),{id:x.id})});S.mats=m;render()},fail);
-    d.doc("config/leave").onSnapshot(s=>{if(s.exists){const x=s.data();S.types=Array.isArray(x.types)?JSON.parse(JSON.stringify(x.types)):[];S.hpd=+x.hpd||7.5;S.mtypes=Array.isArray(x.mtypes)?JSON.parse(JSON.stringify(x.mtypes)):[];migT()}render()},fail);
-    const col=(n,k)=>d.collection(n).onSnapshot(q=>{const m={};q.docs.forEach(x=>{const v=x.data();if(v)m[x.id]=Object.assign(JSON.parse(JSON.stringify(v)),{id:x.id})});S[k]=m;render()},fail);
-    col("staff","staff");col("leaves","leaves");col("overtime","ot");col("jobs","jobs");col("extras","extras");
-    
+  d.doc("config/leave").onSnapshot(s=>{if(s.exists){const x=s.data();S.types=Array.isArray(x.types)?JSON.parse(JSON.stringify(x.types)):[];S.hpd=+x.hpd||7.5;S.mtypes=Array.isArray(x.mtypes)?JSON.parse(JSON.stringify(x.mtypes)):[];migT()}render()},fail);
+  const col=(n,k)=>d.collection(n).onSnapshot(q=>{const m={};q.docs.forEach(x=>{const v=x.data();if(v)m[x.id]=Object.assign(JSON.parse(JSON.stringify(v)),{id:x.id})});S[k]=m;render()},fail);
+  col("materials","mats");col("staff","staff");col("leaves","leaves");col("overtime","ot");col("jobs","jobs");col("extras","extras");
 });
 </script>
 </body>
